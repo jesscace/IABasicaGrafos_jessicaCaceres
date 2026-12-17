@@ -46,7 +46,156 @@ void CreateGridFromPattern(bool[,] walkablePattern)
 Finalmente, se posiciona el cubo azul en la posición inicial con el método *MoveToStartPosition()*.
 
 Ahora es el momento de probar los diferentes métodos para llegar al destino final.
-- Con BFS
+- Con **BFS (Breadth-First Search)** realizamos una exploración del laberinto por igual, se expande en todas direcciones por igual. Al utilizar **Queue (FIFO)**, el primero que entra, es el primero que sale, eso es la causa de explorar por niveles. Reconstruye el camino yendo hacia atrás desde la meta. Encuentra el camino más óptimo del laberinto. 
+```csharp
+public static List<LabNode> BFS(LabNode start, LabNode end)
+{
+    Queue<LabNode> toVisit = new Queue<LabNode>();  // Queue FIFO para BFS
+    List<LabNode> visited = new List<LabNode>();     // Nodos xa explorados
+
+    LabNode currentNode = start;
+    currentNode.Depth = 0;           // O inicio ten profundidade 0
+    toVisit.Enqueue(currentNode);    // Comeza co nodo inicial
+
+    List<LabNode> finalPath = new List<LabNode>();
+
+    while (toVisit.Count > 0)
+    {
+        currentNode = toVisit.Dequeue();  // Extrae o primeiro (FIFO)
+
+        // Evita procesar o mesmo nodo varias veces
+        if (visited.Contains(currentNode))
+            continue;
+
+        visited.Add(currentNode);
+
+        // Comprobación de obxectivo alcanzado
+        if (currentNode.Equals(end))
+        {
+            // Reconstrúe o camiño seguindo as profundidades decrecentes
+            while (currentNode.Depth != 0)
+            {
+                foreach (LabNode n in currentNode.Neighbors)
+                {
+                    if (n.Depth == currentNode.Depth - 1)
+                    {
+                        finalPath.Add(currentNode);
+                        currentNode = n;
+                        break;
+                    }
+                }
+            }
+            finalPath.Reverse();  // Inverte para ter orde inicio→destino
+            break;
+        }
+        else
+        {
+            // Explora todos os veciños camiñables non visitados
+            foreach (LabNode n in currentNode.Neighbors)
+            {
+                if (!visited.Contains(n) && n.Walkable)
+                {
+                    n.Depth = currentNode.Depth + 1;  // Profundidade = pai + 1
+                    toVisit.Enqueue(n);                // Engade á queue
+                }
+            }
+        }
+    }
+
+    return finalPath;
+}
+```
+
+- Con **DFS (Depth-First Search)** se basa en recorrer una posibilidad de camino hasta que se encuentra sin salida y retrocede hasta la última bifurcación. Al utilizar **Stack (LIFO)**, el último que entra, es el primero que sale, debido a ello, va en una dirección hasta o encontrar la salida o verse forzado a retroceder. La solución encontrada es un camino, pero no el más óptimo. Gasta menos memoria, pero el camino encontrado puede ser mucho más largo que el corto.
+```csharp
+ public static List<LabNode> DFS(LabNode start, LabNode end)
+ {
+     Stack<LabNode> toVisit = new Stack<LabNode>();              // Stack LIFO para DFS
+     List<LabNode> visited = new List<LabNode>();                // Nodos xa explorados
+     Dictionary<LabNode, LabNode> parent = new Dictionary<LabNode, LabNode>(); // Para reconstrución
+
+     toVisit.Push(start);    // Comeza co nodo inicial
+     parent[start] = null;   // O inicio non ten pai
+
+     while (toVisit.Count > 0)
+     {
+         LabNode currentNode = toVisit.Pop();  // Extrae o último (LIFO)
+
+         // Evita procesar o mesmo nodo varias veces
+         if (visited.Contains(currentNode))
+             continue;
+
+         visited.Add(currentNode);
+
+         // Comprobación de obxectivo alcanzado
+         if (currentNode.Equals(end))
+         {
+             List<LabNode> finalPath = new List<LabNode>();
+             LabNode pathNode = currentNode;
+
+             // Reconstrúe o camiño seguindo os pais desde destino→inicio
+             while (pathNode != null)
+             {
+                 finalPath.Add(pathNode);
+                 parent.TryGetValue(pathNode, out pathNode);  // Vai ao pai
+             }
+
+             finalPath.Reverse(); // Inverte para ter orde inicio→destino
+             return finalPath;
+         }
+
+         // Explora todos os veciños camiñables non visitados
+         foreach (LabNode neighbor in currentNode.Neighbors)
+         {
+             if (!visited.Contains(neighbor) && neighbor.Walkable)
+             {
+                 toVisit.Push(neighbor);                    // Engade á stack
+                 if (!parent.ContainsKey(neighbor))         // Establece parentesco
+                 {
+                     parent[neighbor] = currentNode;
+                 }
+             }
+         }
+     }
+
+     // Se non se atopa camiño, retorna lista baleira
+     return new List<LabNode>();
+ }
+```
+
+- Con **DFS Recursivo (versión recursiva)** busca el camino paraa llegar al final, pero en lugar de utilizar el **Stack**, lo hace a través de **llamadas a si mismo**. Añade las casillas a la lista *path* al entrar, si llega a la meta, devuelve *true* y todas las llamadas anteriores propagan ese *true* hacia arriba. En caso contrario, si se queda sin salida, hace *backtracking*, quita la casilla de la lista y devuelve *false*.
+```csharp
+public static bool DFSRecursive(LabNode start, LabNode end, 
+                               List<LabNode> visited, List<LabNode> path)
+{
+    visited.Add(start);     // Marca como visitado
+    path.Add(start);        // Engade ao camiño actual
+
+    // Caso base: chegamos ao destino
+    if (start.Equals(end))
+    {
+        return true;        // Éxito! Camiño atopado
+    }
+
+    // Explora recursivamente todos os veciños
+    foreach (LabNode neighbor in start.Neighbors)
+    {
+        if (!visited.Contains(neighbor) && neighbor.Walkable)
+        {
+            // Chamada recursiva: explora este veciño
+            if (DFSRecursive(neighbor, end, visited, path))
+            {
+                return true;    // Se atopa camiño, propaga o éxito
+            }
+        }
+    }
+
+    // BACKTRACKING: se ningún veciño leva ao destino,
+    // elimina este nodo do camiño e retrocede
+    path.RemoveAt(path.Count - 1);
+    return false;               // Este camiño non funciona
+}
+```
 
 ## Simple
 Se nos presenta un cubo azul, el jugador, y unos círculos rojos que representan *waypoints*. Al ejecutar la escena, el jugador recorre uno por uno los *wayponts* de forma cíclica. Cuando llega al último *waypoint* de la lista, empieza de nuevo por el primero. Esto se realiza a partir del script *WalkWaypoints.cs*.
@@ -262,3 +411,79 @@ if (currentWP < graph.pathList.Count) {
     transform.Translate(0.0f, 0.0f, speed * Time.deltaTime);
 }
 ```
+
+# Modificaciones
+## Labyrinth
+En el método **TestPath()** he programado que el cubo vaya de una casilla a otra, especificando cada una de ellas. En la lista **finalPath**, he añadido un *LabNode* llamado *Grid* con la coordenada correspondiente. Para lograr todo esto he añadido una variable de tipo *LabNode* de array bidimensional.
+```csharp
+public static LabNode[,] Grid;
+```
+
+Por otro lado, en el script *GridWaypoints*, he inicializado el Grid creado con la grella bidimensional que contienen todos los nodos del laberinto. 
+```csharp
+void Start()
+{
+    // Fase 1: Crear toda a estrutura da grella
+    InitializeGrid();
+
+    PathfindingAlgorithms.Grid = grid;
+
+    // Fase 2: Configurar puntos de referencia especiais
+    SetupStartAndEndNodes();
+    
+    // Fase 3: Posicionar o obxecto na posición inicial
+    MoveToStartPosition();
+}
+```
+
+Y a partir de aquí, el método *TestPath()*, queda así:
+```csharp
+public static List<LabNode> TestPath(LabNode start, LabNode end)
+{
+    List<LabNode> finalPath = new List<LabNode>();
+
+    finalPath.Add(start);
+    finalPath.Add(Grid[1, 0]);
+    finalPath.Add(Grid[2, 0]);
+    finalPath.Add(Grid[3, 0]);
+    finalPath.Add(Grid[3, 1]);
+    finalPath.Add(Grid[3, 2]);
+    finalPath.Add(Grid[2, 2]);
+    finalPath.Add(Grid[1, 2]);
+    finalPath.Add(Grid[1, 3]);
+    finalPath.Add(Grid[0, 3]);
+    finalPath.Add(Grid[0, 4]);
+    finalPath.Add(Grid[0, 5]);
+    finalPath.Add(Grid[1, 5]);
+    finalPath.Add(Grid[2, 5]);
+    finalPath.Add(Grid[3, 5]);
+    finalPath.Add(Grid[4, 5]);
+    finalPath.Add(Grid[5, 5]);
+    finalPath.Add(Grid[6, 5]);
+    finalPath.Add(end);       
+    
+
+
+    Debug.Log(finalPath);
+
+    return finalPath;
+}
+```
+
+En resumen, el laberinto queda igual, pero el cubo azul recorre de la siguiente forma:
+
+| - - - - - F       F: casilla final
+| O O O X X O       O: casilla caminable
+| - O X O O O       X: casilla obstaculo
+X - - - O X X       | : ruta del cubo azul
+O X X | O O X       - : ruta del cubo azul
+I - - - O O O       I: casilla de inicio
+
+## Simple
+Al modificar la **velocidad de movimiento**, el cubo se desplaza más rápido, pero hay que ir con cuidado. Si tiene muchaa velocidad de movimiento, pero poca velocidad de rotación, no llega nunca al *waypoint*.
+Al modificar la **distancia de seguridad** con el nodo. Si aumentamos el número, recorre los puntos, pero su recorrido disminuye, acercándose cada vez más al centro. Si la distancia de seguridad es muy alta, pasa de nodo a nodo instantáneamente, porque está a la distancia de seguridad correcta de cada uno de los puntos, lo que resulta que el cubo azul no necesita moverse.
+
+## TanksRacing
+Al añadir palmeras, se deben añadir específicamente a cada tanque (se puede hacer seleccionando varios). Esto permite programar que los tanques de un color hagan X recorrido y otros Y. En mi caso, los tanques amarillos tienen 4 palmeras más que recorrer. Los tanques azules recorren dos palmeras menos.
+
+## TanksWaypoints

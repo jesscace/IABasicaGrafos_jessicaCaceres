@@ -218,7 +218,9 @@ public class GridWaypoints : MonoBehaviour
     {
         // Fase 1: Crear toda a estrutura da grella
         InitializeGrid();
-        
+
+        PathfindingAlgorithms.Grid = grid;
+
         // Fase 2: Configurar puntos de referencia especiais
         SetupStartAndEndNodes();
         

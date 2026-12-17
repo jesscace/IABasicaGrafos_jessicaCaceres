@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Collections;
+using UnityEngine;
 
 /*
  * CLASE PATHFINDINGALGORITHMS
@@ -271,15 +273,37 @@ public static class PathfindingAlgorithms
      * NOTA: Este non é un algoritmo real de pathfinding, senón unha
      * ferramenta de desenvolvemento e depuración.
      */
+    //TEST
     public static List<LabNode> TestPath(LabNode start, LabNode end)
     {
-        List<LabNode> finalPath = new List<LabNode>
-        {
-            start,                      // Sempre comeza no inicio
-            new LabNode(0, 1),         // Nodo intermedio de exemplo
-            end                         // Sempre termina no destino
-        };
+        List<LabNode> finalPath = new List<LabNode>();
+
+        finalPath.Add(start);
+        finalPath.Add(Grid[1, 0]);
+        finalPath.Add(Grid[2, 0]);
+        finalPath.Add(Grid[3, 0]);
+        finalPath.Add(Grid[3, 1]);
+        finalPath.Add(Grid[3, 2]);
+        finalPath.Add(Grid[2, 2]);
+        finalPath.Add(Grid[1, 2]);
+        finalPath.Add(Grid[1, 3]);
+        finalPath.Add(Grid[0, 3]);
+        finalPath.Add(Grid[0, 4]);
+        finalPath.Add(Grid[0, 5]);
+        finalPath.Add(Grid[1, 5]);
+        finalPath.Add(Grid[2, 5]);
+        finalPath.Add(Grid[3, 5]);
+        finalPath.Add(Grid[4, 5]);
+        finalPath.Add(Grid[5, 5]);
+        finalPath.Add(Grid[6, 5]);
+        finalPath.Add(end);       
+        
+
+
+        Debug.Log(finalPath);
 
         return finalPath;
     }
+
+    public static LabNode[,] Grid;
 }
