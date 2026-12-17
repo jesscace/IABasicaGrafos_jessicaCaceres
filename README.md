@@ -472,12 +472,20 @@ public static List<LabNode> TestPath(LabNode start, LabNode end)
 
 En resumen, el laberinto queda igual, pero el cubo azul recorre de la siguiente forma:
 
-| - - - - - F       F: casilla final
-| O O O X X O       O: casilla caminable
-| - O X O O O       X: casilla obstaculo
-X - - - O X X       | : ruta del cubo azul
-O X X | O O X       - : ruta del cubo azul
-I - - - O O O       I: casilla de inicio
+| - - - - - F       
+| O O O X X O       
+| - O X O O O       
+X - - - O X X       
+O X X | O O X       
+I - - - O O O
+
+I: casilla de inicio
+F: casilla final
+O: casilla caminable
+X: casilla obstaculo
+|: ruta del cubo azul
+-: ruta del cubo azul
+       
 
 ## Simple
 Al modificar la **velocidad de movimiento**, el cubo se desplaza más rápido, pero hay que ir con cuidado. Si tiene muchaa velocidad de movimiento, pero poca velocidad de rotación, no llega nunca al *waypoint*.
