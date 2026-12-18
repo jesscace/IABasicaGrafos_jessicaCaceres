@@ -89,6 +89,10 @@ public class TanksWaypointsFollow : MonoBehaviour {
         graph.AStar(currentNode, waypoints[4]);
         currentWP = 0;
     }
+    public void GotoShelter() {
+        graph.AStar(currentNode, waypoints[10]);
+        currentWP = 0;
+    }
 
     // =============================================================================
     // BUCLE DE MOVEMENTO (LateUpdate)

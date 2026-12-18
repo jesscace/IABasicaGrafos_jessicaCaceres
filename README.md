@@ -471,7 +471,6 @@ public static List<LabNode> TestPath(LabNode start, LabNode end)
 ```
 
 En resumen, el laberinto queda igual, pero el cubo azul recorre de la siguiente forma:
-
 | - - - - - F       
 | O O O X X O       
 | - O X O O O       
@@ -495,3 +494,18 @@ Al modificar la **distancia de seguridad** con el nodo. Si aumentamos el número
 Al añadir palmeras, se deben añadir específicamente a cada tanque (se puede hacer seleccionando varios). Esto permite programar que los tanques de un color hagan X recorrido y otros Y. En mi caso, los tanques amarillos tienen 4 palmeras más que recorrer. Los tanques azules recorren dos palmeras menos.
 
 ## TanksWaypoints
+En primer lugar, he creado un *waypoint* nuevo llamado **WP009**. Este es un atajo para llegar del **helipuerto** a la **fábrica**. En el *WPManager* he añadido un nuevo valor al array *Waypoints* con el *WP009* nuevo. Además, he añadido dos links nuevos más. En el array llamado *Links*, añadí un link de **WP001** a **WP009** bidireccional y otro link de **WP009** a **WP005** también bidireccional.
+Esto nos permite tener un atajo en el recorrido.
+
+Una vez el atajo creado, quise probar a solo permitir que el atajo funcione cuando el tanque va del **helipuerto** a la **fábrica**, en el sentido contrario, no. Por ello, he puesto los links **WP001** a **WP009** y **WP009** a **WP005** unidireccionales. De esta forma, el tanque va a la fábrica por el atajo, pero vuelve pasando por el centro del escenario.
+
+Además, he creado una zona nueva llamada **Shelter** la cual se accede por los *waypoints* llamados **WP010** y **WP011**.
+Para hacerla funcional, primero he añadido los *waypoints* mencionados con los *links* correspondientes al *WPManager*. A continuación, he creado un botón con el texto *Go to Shelter* y le he enlazado un nuevo método. Este nuevo método está en el script *TanksWaypointsFollow* y es el siguiente:
+```csharp
+public void GotoShelter() {
+    graph.AStar(currentNode, waypoints[10]);
+    currentWP = 0;
+}
+```
+
+Como los demás, se encarga de ordenar que el tanque vaya del nodo en el que se encuentra, hacia el nodo de destino, en el caso del refugio, el nodo número 10 del array *waypoints*.
